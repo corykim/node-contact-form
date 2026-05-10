@@ -1,4 +1,4 @@
-/*
+    /*
     Validate a token via the google recaptcha API
 */
 
@@ -9,16 +9,17 @@ const validate = async function(token, data = {}) {
     const { remoteIP } = data;
     const secret = process.env.RECAPTCHA_SECRET_KEY;
 
-    formData = `secret=${secret}&response=${token}&remoteip=${remoteIP}`;
-    // formData = `secret=${secret}&response=${token}`;
-    // console.log('formData', formData);
+    const formData = new URLSearchParams();
+    formData.append('secret', secret);
+    formData.append('response', token);
+    if (remoteIP) formData.append('remoteip', remoteIP);
 
     return axios.post(
             'https://www.google.com/recaptcha/api/siteverify',
-            formData, { 'Content-Type': 'application/x-www-form-urlencoded' },
+            formData,
+            { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
         )
         .then(function({ data }) {
-            // console.log('data', data);
             return data.success;
         }).catch(function(error) {
             console.error(error);
