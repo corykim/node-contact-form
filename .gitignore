@@ -1,3 +1,5 @@
 .history/
 .env
 node_modules/
+.idea/
+.claude/
