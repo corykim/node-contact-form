@@ -3,7 +3,7 @@
 A node service to accept contact forms, using reCAPTCHA to validate the form submission.
 
 ## Requirements
-- npm
+- Node.js (or Docker)
 - An SMTP mail server
 - An account with [Google reCAPTCHA](https://developers.google.com/recaptcha)
 
@@ -40,4 +40,12 @@ The server creates an endpoint `/send`, which accepts HTTP POST requests. The re
 The server will attempt to validate the token. If the token is valid, the server will send the contact form via email. The server returns a JSend formatted response to indicate success or failure.
 
 ## Running
-Use `npm run start`.
+Locally: `npm install && npm run start`.
+
+Production runs the container image `ghcr.io/corykim/node-contact-form:latest`
+with the `.env` above passed as an env file (`PORT` defaults to 8081 in the
+image). The `image` GitHub Actions workflow builds, smoke-tests, Trivy-scans and
+pushes it on every push to `main`, and rebuilds weekly to pick up base-image
+security fixes. Dependabot opens PRs for npm packages, the Docker base image and
+the pinned actions. On the server, Watchtower pulls `:latest` daily and
+recreates the container, so merging to `main` deploys.
