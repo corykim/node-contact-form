@@ -4,6 +4,7 @@
     "description": "A service to receive contact forms",
     "main": "server.js",
     "scripts": {
+        "start": "node server.js",
         "start:dev": "nodemon server.js -e ejs,js,css,html,jpg,png,scss",
         "test": "echo \"Error: no test specified\" && exit 1"
     },
