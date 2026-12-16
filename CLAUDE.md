@@ -28,4 +28,11 @@ There are no tests and no linter; `npm test` is a placeholder that exits 1. The 
 - The runtime stage deletes npm/npx/corepack and runs `apt-get upgrade` to cut CVEs; don't add runtime steps that need npm.
 - `.github/workflows/image.yml` builds, smoke-tests, and Trivy-scans (CRITICAL/HIGH, unfixed ignored) on every PR and push; Trivy findings fail PRs but only warn on `main`/the weekly rebuild. Pushes to `main` publish `ghcr.io/corykim/node-contact-form:latest` plus a `sha-` tag.
 - Merging to `main` is a production deploy: Watchtower on the server pulls `:latest` daily.
+
+## Production server (www.cory.kim)
+
+- Reachable over `ssh www.cory.kim`. The container `contact-form` is the `contact-form` service of the compose project in `/srv/app-data`: `compose.yaml` there `include`s `contact-form/docker-compose.yml`, which sets `PORT=8081` and binds `127.0.0.1:8081`. The same project runs unrelated services (e.g. `seerr`, `watchtower`), so always name the service.
+- To deploy without waiting for Watchtower, after CI has pushed the image: `ssh www.cory.kim 'cd /srv/app-data && docker compose pull contact-form && docker compose up -d contact-form'`
+- To confirm which commit is running: `ssh www.cory.kim 'docker inspect contact-form --format "{{index .Config.Labels \"org.opencontainers.image.revision\"}}"'`. On startup the logs should show `Server is ready to take our messages` (the SMTP check passed).
+- nginx (`/etc/nginx/sites-available/corykim`) proxies only `location /send` to `127.0.0.1:8081` and sets `X-Forwarded-For $remote_addr`. Everything else on the site is a static resume served from `/srv/www`. For an end-to-end check, POST a bogus token to `https://www.cory.kim/send` and expect `400`. A real submission needs a valid reCAPTCHA token and sends an email.
 - Actions are pinned to commit SHAs with a version comment; keep that format when bumping. Dependabot handles npm (minor/patch grouped), the Docker base image, and actions weekly.
